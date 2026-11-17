@@ -17,7 +17,7 @@ compatibility: >
   hc scaffold and nix flake updates.
 metadata:
   author: soushi888
-  version: "1.0.0-rc.2"
+  version: "1.0.0-rc.3"
   holochain-versions: "hdk=0.7.2, hdi=0.8.2, holonix ref=main-0.7"
 ---
 
