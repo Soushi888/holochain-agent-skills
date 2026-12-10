@@ -6,10 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Holochain 0.7.2.** Pins move to `hdk = "=0.7.2"`, `hdi = "=0.8.2"`, `holochain` `0.7.2`, `@holochain/client` `^0.21.2` and `@holochain/hc-spin` `^0.700.2`, on holonix `main-0.7`, the versions `hc-scaffold` 0.700.2 emits and holonix and Kangaroo `main-0.7` now ship. 0.7.2 changes no `hdk` or `hdi` API, so a 0.7.1 project still compiles; `references/workflows/upgrade-holochain-0.7.md` has a 0.7.1 to 0.7.2 section.
+- Toolchain currency table dated 2026-12-10: `holochain_scaffolding_cli` 0.700.2, Kangaroo `main-0.7` on `holochainVersion: '0.7.2'`.
+
 ### Added
 
 - **The CoreReviewCouncil workflow** (`references/workflows/core-review-council.md`): a review of a whole hApp before a tag or a release by four archetypal core reviewers, each with one lane (integrity and the trust root, the grammar of coordination, what the DHT does with the ops, the capability and release surface), in two rounds of code-cited findings and a joint verdict with its dissent.
   It depends on no harness: one agent can play the four members in turn, or each can run as its own subagent.
+- **The relay URL rule** in `references/networking.md`, with the troubleshooting row, the Kangaroo note and the Quick Reference line: on Holochain 0.7.2 (iroh 1.5.0) a `relay_url` for your own bootstrap server is the origin only, because iroh joins `relay` and `ping` onto it and a `/relay` suffix makes the probe ask for `/relay/ping`, a 404. Tested over plain HTTP on 0.7.2 only. Not tested: the root form on 0.7.1, HTTPS with the suffix on 0.7.2, and a 0.7.2 conductor against a 0.7.1 conductor. Evidence from Sensorica/nixos-holochain PR #138.
+- `references/troubleshooting.md` maps ``missing field `constraint` `` (a hApp built on `hdk` 0.7.0 installs on 0.7.1 or later and fails `init`).
 
 ## [1.0.0-rc.2] - 2026-11-13
 

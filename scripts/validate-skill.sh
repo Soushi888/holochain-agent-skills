@@ -255,8 +255,8 @@ fi
 # ---------------------------------------------------------------------------
 section "Version pin consistency"
 
-EXPECT_HDK="0.7.1"
-EXPECT_HDI="0.8.1"
+EXPECT_HDK="0.7.2"
+EXPECT_HDI="0.8.2"
 EXPECT_HOLONIX="main-0.7"
 EXPECT_NODE="nodejs_24"
 EXPECT_CLIENT="0.21"

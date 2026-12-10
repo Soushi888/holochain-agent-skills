@@ -28,13 +28,13 @@ Users receive a single installer (`.exe` / `.dmg` / `.AppImage`) with no Holocha
 | Branch | Holochain version | Status | Use when |
 |--------|-------------------|--------|----------|
 | `main` | 0.7.0 (unchanged since 2026-07-31) | Not listed in the README | Behind `main-0.7`; do not assume it is the newest |
-| `main-0.7` | 0.7.1 (since 2026-10-22) | "unstable" in Kangaroo's README | New 0.7 projects (this skill's line) |
+| `main-0.7` | 0.7.2 (since 2026-12-04; 0.7.1 from 2026-10-22) | "unstable" in Kangaroo's README | New 0.7 projects (this skill's line) |
 | `main-0.6` | 0.6.3 | "stable" in Kangaroo's README | Existing 0.6.x apps not yet ported |
 | `main-0.5` | 0.5.x | Listed, unlabelled | Old apps only |
 
 **Default choice: `main-0.7`** unless you have a specific reason to use another. The version column moves without a Kangaroo release: read `holochainVersion` in the branch's `kangaroo.config.ts` before trusting it.
 
-Pin to a versioned branch rather than `main`. `main` is not the newest line: it still pins 0.7.0 while `main-0.7` is on 0.7.1, and a versioned branch is the one Kangaroo's README points to for each Holochain line.
+Pin to a versioned branch rather than `main`. `main` is not the newest line: it still pins 0.7.0 while `main-0.7` is on 0.7.2, and a versioned branch is the one Kangaroo's README points to for each Holochain line.
 
 ---
 
@@ -124,7 +124,7 @@ export default defineConfig({
   relayUrl: 'https://dev-test-bootstrap2.holochain.org/',
   // networkSeed?, webhapp?: { url, sha256 }, author?
   bins: {
-    holochainVersion: '0.7.1',         // match your branch
+    holochainVersion: '0.7.2',         // match your branch
     holochain: { sha256: { /* per platform */ } },
     lair: { sha256: { /* per platform */ } },
   },
@@ -173,6 +173,8 @@ bootstrapUrl: 'https://dev-test-bootstrap2.holochain.org/',
 relayUrl: 'https://dev-test-bootstrap2.holochain.org/',
 // signalUrl: removed in 0.7 — see below
 ```
+
+Both values above are origins with no path. If you point `relayUrl` at your own `kitsune2-bootstrap-srv`, give it the same way (`https://your-host`) on Holochain 0.7.2 and later: iroh 1.5.0 appends `relay` and `ping` to the URL, so a `/relay` suffix makes the probe ask for `/relay/ping` and, over plain HTTP, the conductor finds no home relay. The 0.7.1 behaviour, and HTTPS with a suffix on 0.7.2, were not tested; see `networking.md` § The relay URL form depends on the Holochain version.
 
 This is not a field that gets ignored. `NetworkConfig` rejects unknown fields, so a config left over from 0.6 that still sets `signal_url` or `webrtc_config` makes the conductor **fail to start** rather than warn.
 

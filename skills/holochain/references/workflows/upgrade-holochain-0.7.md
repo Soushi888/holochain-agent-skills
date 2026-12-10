@@ -49,25 +49,25 @@ Do not use bare `main`: it now tracks the 0.8 dev line.
 
 ```bash
 nix flake update && git add flake.* && nix develop
-holochain --version     # expect 0.7.1
+holochain --version     # expect 0.7.2
 ```
 
 Root `Cargo.toml`:
 
 ```toml
 [workspace.dependencies]
-hdi = "=0.8.1"
-hdk = "=0.7.1"
+hdi = "=0.8.2"
+hdk = "=0.7.2"
 ```
 
 If you have a `holochain` dev-dependency for Sweettest, its features changed:
 
 ```toml
-holochain = { version = "0.7.1", default-features = false, features = ["encryption", "wasmer-sys-cranelift"] }
+holochain = { version = "0.7.2", default-features = false, features = ["encryption", "wasmer-sys-cranelift"] }
 # was: features = ["sqlite-encrypted", "wasmer_sys", "transport-iroh"]   (legacy-ok)
 ```
 
-`package.json`: `@holochain/client` to `^0.21.1`, `@holochain/hc-spin` to `^0.700.1`.
+`package.json`: `@holochain/client` to `^0.21.2`, `@holochain/hc-spin` to `^0.700.2`.
 
 Then `cargo update` and `npm install`. Delete every sandbox and conductor data directory in the repo; 0.7 cannot read them and the failure is confusing rather than explicit.
 
@@ -160,7 +160,7 @@ cargo test
 
 ## Step 6 — Packaging
 
-Rebuild whatever you ship through and check its own 0.7 support first; conductor pins lag core. Kangaroo `main-0.7` bundles holochain 0.7.1 since 2026-10-22; read `holochainVersion` in its `kangaroo.config.ts`.
+Rebuild whatever you ship through and check its own 0.7 support first; conductor pins lag core. Kangaroo `main-0.7` bundles holochain 0.7.2 since 2026-12-04 (0.7.1 from 2026-10-22); read `holochainVersion` in its `kangaroo.config.ts`.
 
 Publish the new DNA hashes somewhere your users can see. The old network is not reachable from the new build.
 
@@ -185,10 +185,18 @@ Port the smallest hApp first to build the vocabulary, then the larger ones.
 
 0.7.1 (2026-10-14) is a patch release with breaking changes in the capability types. A fresh lockfile under an `=0.7.0` pin already pulls the 0.7.1 types, because `hdk =0.7.0` depends on `holochain_zome_types ^0.7.0`. So a project can start failing to compile without anyone touching a version.
 
-1. Re-pin: `hdk = "=0.7.1"`, `hdi = "=0.8.1"`, `holochain` 0.7.1, `@holochain/client` `^0.21.1`. `@holochain/hc-spin` to `^0.700.1` (built against 0.7.1). Then `cargo update -p hdk -p hdi` and `nix flake update holonix`.
+1. Re-pin to the current patch release (0.7.2, see the next section; 0.7.1 itself also works): `hdk = "=0.7.2"`, `hdi = "=0.8.2"`, `holochain` 0.7.2, `@holochain/client` `^0.21.2`, `@holochain/hc-spin` to `^0.700.2` (built against 0.7.2). Then `cargo update -p hdk -p hdi` and `nix flake update holonix`.
 2. Rewrite every grant. `ZomeCallCapGrant { tag, access, functions }` becomes `CapGrant::new_zome_call_grant(tag, constraint, functions)`, and `CapAccess::{Unrestricted, Transferable, Assigned}` becomes `GrantConstraint::{..}`. Details and the full rename table: `access-control.md` (section 0.7.0 to 0.7.1).
 3. Grants already on a source chain must be re-issued in the new shape. Nothing migrates them.
 4. If you use direct signals, add a `Capability::DirectSignal` grant on the receiver. `Signal::AppDirect` also carries `from_agent` now.
 5. Other removals: `Entry::app_fancy` and `Entry::entry_type`; `Action::signer` (use `Action::author`); `ConductorError::CellDisabled` is now `CellNotRunning(cell_id, reason)`.
 6. Client: `@holochain/client` 0.21.1 changes `ChainOp` and `OpEntry` to the 0.7 msgpack encoding. See `client.md`.
 
+## Already on 0.7.1: moving to 0.7.2
+
+0.7.2 (2026-12-03) is a patch release with no API change in `hdk` or `hdi`: their changelogs list nothing, so code that compiles against 0.7.1 compiles against 0.7.2. Source: the `crates/holochain`, `crates/hdk` and `crates/hdi` `CHANGELOG.md` files on branch `main-0.7`. The 0.7.2 changelog lists no wire or protocol change, and a hApp built on `hdk` 0.7.1 runs on a 0.7.2 conductor (tested: Dino Adventure v0.3.1 passes the HTTP gateway test on 0.7.2). A 0.7.2 conductor talking to a 0.7.1 conductor was **not** tested; do not assume a mixed network until you have run one.
+
+1. Re-pin: `hdk = "=0.7.2"`, `hdi = "=0.8.2"`, `holochain` 0.7.2, `@holochain/client` `^0.21.2`, `@holochain/hc-spin` `^0.700.2`. Then `cargo update -p hdk -p hdi` and `nix flake update holonix` (holonix `main-0.7` locks Holochain 0.7.2, kitsune2 0.5.4 and lair 0.9.0).
+2. **Relay URL.** If you run your own `kitsune2-bootstrap-srv` and set a `relay_url` ending in `/relay`, drop the suffix on 0.7.2 conductors. Over plain HTTP the old form leaves the conductor with no home relay. See `networking.md` § The relay URL form depends on the Holochain version, which also lists what was not tested.
+3. Behaviour changes in the conductor changelog worth knowing: revoking or updating a capability grant now affects only the grant it names (before, other grants with identical content were invalidated too); capability grants are read only from the author's private entries; `CreateCloneCellPayload` takes an optional `init_properties` readable by the clone's `init`; a failed `create_clone_cell` no longer leaves a clone cell without genesis; uninstalling an app or deleting a clone cell now removes the DNA's peer metadata database, and its DNA definition, entry definitions and WASM code in `wasm.db` once no installed DNA uses them. Existing databases gain new indexes on the next conductor start.
+4. A hApp built on `hdk` 0.7.0 still fails `init` here with ``missing field `constraint` ``: that is the 0.7.0 to 0.7.1 grant rename above, not a 0.7.2 problem. Rebuild it.

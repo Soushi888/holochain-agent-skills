@@ -34,7 +34,7 @@ body:
     id: holochain-versions
     attributes:
       label: Holochain / hdk / hdi versions
-      placeholder: "holochain 0.7.1, hdk = \"=0.7.1\", hdi = \"=0.8.1\""
+      placeholder: "holochain 0.7.2, hdk = \"=0.7.2\", hdi = \"=0.8.2\""
 
   - type: textarea
     id: question

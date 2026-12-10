@@ -70,21 +70,21 @@ Context files are loaded **on demand**, not all at once. When editing `SKILL.md`
 ## Version Pins (update all occurrences when bumping)
 
 ```
-hdk = "=0.7.1"
-hdi = "=0.8.1"
+hdk = "=0.7.2"
+hdi = "=0.8.2"
 holonix ref=main-0.7
-@holochain/client 0.21.1
-@holochain/hc-spin 0.700.1
+@holochain/client 0.21.2
+@holochain/hc-spin 0.700.2
 nodejs_24
 ```
 
-Exact pins (`=`) are required. Holochain is sensitive to minor version changes. Use `scripts/bump-versions.sh` rather than hand-editing, then run `scripts/validate-skill.sh` to confirm no occurrence was missed.
+The pins track the newest stable release (0.7.2 since 2026-12-03); the skill still serves 0.7.1 projects because 0.7.2 changes no `hdk` or `hdi` API. Exact pins (`=`) are required. Holochain is sensitive to minor version changes. Use `scripts/bump-versions.sh` rather than hand-editing, then run `scripts/validate-skill.sh` to confirm no occurrence was missed.
 
 ## Maintaining the Skill
 
 - **`scripts/validate-skill.sh` is the gate.** It checks frontmatter, routing target resolution, orphaned markdown, relative links, version pin consistency, forbidden 0.6-era APIs, retirement of the old JS test harness, and leftover placeholder markers. CI runs it on every push and PR. Run it before committing. Read the script for the exact check names, since it scans for those names as literal strings and repeating them here would trip its own checks.
 - **`skills/holochain/references/example-happ/` is the ground truth.** Every Rust example in the reference files must match an API shape that compiles there. Do not write API shapes from recall.
-- **The stable scaffolder is authoritative for generated-code idiom.** Holonix `main-0.7` bundles `hc-scaffold 0.700.1` since 2026-10-23, and its entry-type output is identical to v0.700.0's (verified 2026-11-07). Generated-code examples must match stable `holochain_scaffolding_cli` **0.700.x**; a holonix locked before 2026-10-23 bundles the 0.700.0-rc.0, whose output does not compile against the stable crates.
+- **The stable scaffolder is authoritative for generated-code idiom.** Holonix `main-0.7` bundles `hc-scaffold 0.700.2` since 2026-12-04 (0.700.1 from 2026-10-23); 0.700.1's entry-type output is identical to v0.700.0's (verified 2026-11-07), and 0.700.2 only bumps the pins to 0.7.2 per its release note (its generated code was not diffed). Generated-code examples must match stable `holochain_scaffolding_cli` **0.700.x**; a holonix locked before 2026-10-23 bundles the 0.700.0-rc.0, whose output does not compile against the stable crates.
 - **No duplication across files.** Each pattern lives in one canonical file; `SKILL.md` routes to it.
 - **Workflows vs references.** Files in `references/workflows/` are step-by-step sequences; the other `references/*.md` files are reference material. Keep the roles distinct.
 - **Only `skills/` ships.** `npm pack --dry-run` is the check: if a file outside `skills/`, `bin/`, `README.md` or `LICENSE` appears in the tarball, the `files` array in `package.json` is wrong.
@@ -113,7 +113,7 @@ The "Skill version" dropdown in the Field Reports and Q&A forms is not part of t
 - `post_commit` is infallible: must use `#[hdk_extern(infallible)]`
 - `send_remote_signal` is fire-and-forget; `recv_remote_signal` requires an unrestricted cap grant in `init()`
 - Sweettest consistency: `await_consistency(cells)` waits 60s, `await_consistency_s(timeout, cells)` takes an explicit budget, `check_consistency(cells)` does not wait. There is no `await_consistency_60s`
-- Networking is Kitsune2 0.5 over iroh (0.5.2 resolves under holochain 0.7.1), unconditionally. tx5 and WebRTC are gone from `holochain_p2p 0.7`, `signal_url` became `relay_url`, and the `transport-iroh` cargo feature no longer exists on the `holochain` crate
+- Networking is Kitsune2 0.5 over iroh (0.5.4 under holochain 0.7.2, 0.5.1 under 0.7.1), unconditionally. On 0.7.2 the `relay_url` for a self-hosted bootstrap server is the bare origin, never a `/relay` suffix, over plain HTTP; 0.7.1 and HTTPS are untested, so say so tx5 and WebRTC are gone from `holochain_p2p 0.7`, `signal_url` became `relay_url`, and the `transport-iroh` cargo feature no longer exists on the `holochain` crate
 - `hc sandbox call` was removed in 0.7. Admin API calls moved to `hc client call <subcommand> --port` (holonix `main-0.7` builds only the `hc` binary, whose builtin `client` subcommand this is), and its zome-call arguments are positional
 - `genesis_self_check` is written under that name but exported as `genesis_self_check_2`; `GenesisSelfCheckData` aliases V2, which carries only `membrane_proof` and `agent_key`. Call `dna_info()` inside the callback for DNA properties
 - Membrane enforcement that binds is validation of `FlatOp::CreateRecord(OpRecord::AgentValidationPkg { .. })`. The self-check runs on the joiner's own machine and a modified conductor skips it

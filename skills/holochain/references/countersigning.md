@@ -8,10 +8,10 @@ It sits behind a Cargo feature that is **off by default**:
 
 ```toml
 # in your coordinator zome
-hdk = { version = "=0.7.1", features = ["unstable-countersigning"] }
+hdk = { version = "=0.7.2", features = ["unstable-countersigning"] }
 ```
 
-The conductor must be built with it too. `holochain 0.7.1` declares:
+The conductor must be built with it too. `holochain 0.7.2` declares:
 
 ```toml
 unstable-countersigning = [
@@ -21,7 +21,7 @@ unstable-countersigning = [
 ]
 ```
 
-Default features on `holochain 0.7.1` are `encryption`, `schema`, `wasmer-sys-cranelift`. Countersigning is not among them.
+Default features on `holochain 0.7.2` are `encryption`, `schema`, `wasmer-sys-cranelift`. Countersigning is not among them.
 
 **What this means in practice.** A conductor built with the crate's default features does not have countersigning compiled in, so check how the binary you run (the one holonix installs, the one Kangaroo bundles) was built before relying on it. If your hApp needs it you are building and shipping your own conductor. Treat that as an architectural commitment, not a feature flag you flip late. Design an alternative first and reach for countersigning only when nothing else gives you the atomicity you need.
 

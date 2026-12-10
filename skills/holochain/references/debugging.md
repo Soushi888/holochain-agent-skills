@@ -157,7 +157,7 @@ Observed on `holochain 0.7.0`, `hc 0.7.0` and `kitsune2-bootstrap-srv 0.5.0`, ru
 |---|---|
 | `.hc` in the directory the run started from | One line per sandbox directory. The directories live under `$TMPDIR`, not in the repo |
 | `.hc_live_<n>` beside it | The admin port of running sandbox `<n>`, one number per file. Present only while that conductor runs |
-| `<sandbox>/conductor-config.yaml`, `network:` block | `bootstrap_url`, `relay_url`, `target_arc_factor`. Settles "are they even on the same network" |
+| `<sandbox>/conductor-config.yaml`, `network:` block | `bootstrap_url`, `relay_url`, `target_arc_factor`. Settles "are they even on the same network". Against your own bootstrap server on 0.7.2, a `relay_url` ending in `/relay` leaves the conductor without a home relay and `dump-network-stats` shows `"peer_urls":[]` (`networking.md` § The relay URL form depends on the Holochain version) |
 | `<sandbox>/databases/` | One `dht-<DnaHash>.db` and one `p2p-peer-meta-<DnaHash>.db` per installed DNA. Comparing two agents' listings answers "did they get the same DNA" with no tooling |
 | `hc-client call --port $(cat .hc_live_0) list-agents` | Peers this conductor knows, each with `dna_hash` and `k2_space` (the space id the bootstrap server wants, see below) |
 | `hc-client call --port $(cat .hc_live_0) dump-network-metrics` | Per DNA: `local_agents[].storage_arc` and `target_arc`, and per peer `storage_arc`, `completed_rounds`, `peer_timeouts` |

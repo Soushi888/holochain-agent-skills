@@ -13,7 +13,7 @@ The whole transport layer was replaced.
 | `webrtc_config` | gone. Use `advanced` for direct Kitsune2 tuning |
 | `transport-iroh` cargo feature on the `holochain` crate | removed. `holochain_p2p` enables `kitsune2/transport-iroh` and `iroh-relay` itself |
 
-Kitsune2 is on the `0.5` line. `holochain_p2p 0.7.1` requires `^0.5.1` for `kitsune2`, `kitsune2_api`, `kitsune2_core`, `kitsune2_transport_iroh` and `kitsune2_bootstrap_srv`, and a fresh lockfile resolves `0.5.2` (the example hApp's). The 0.7.0 line pinned `0.5.0`.
+Kitsune2 is on the `0.5` line. `holochain_p2p 0.7.1` requires `^0.5.1` for `kitsune2`, `kitsune2_api`, `kitsune2_core`, `kitsune2_transport_iroh` and `kitsune2_bootstrap_srv`. Holochain 0.7.1 locks kitsune2 0.5.1 and iroh 1.1.0; Holochain 0.7.2 locks kitsune2 0.5.4 and iroh 1.5.0 (the `Cargo.lock` of each tag, as read in Sensorica/nixos-holochain PR #138). The 0.7.0 line pinned `0.5.0`. The 0.7.2 changelog lists no wire or protocol change, and a 0.7.2 conductor reports `proto_ver: 2`; a 0.7.2 conductor against a stock 0.7.1 bootstrap server discovers peers (tested, two edgenodes). A 0.7.2 conductor talking to a 0.7.1 conductor was **not** tested.
 
 Client-side, the per-connection flag is `is_direct`. It replaced `is_webrtc` in `kitsune2_api 0.4` (the Holochain 0.6.1 line), so only code written against 0.6.0 still reads `is_webrtc`. See `client.md`.
 
@@ -43,6 +43,8 @@ network:
   ## Use the iroh relay server.
   relay_url: https://use1-1.relay.n0.iroh-canary.iroh.link./
 ```
+
+`relay_url` above is the default and shows the form for an iroh relay that serves from its root. For your own bootstrap-and-relay server, read "The relay URL form depends on the Holochain version" below before copying a `/relay` suffix.
 
 `allowed_origins` is not optional and not defaulted. A browser UI that gets no response from the admin or app port is usually being rejected on origin, not on port.
 
@@ -125,10 +127,10 @@ So treat a failed first `call_remote` as possibly transient: retry with backoff 
 
 ## Running your own bootstrap server
 
-The server is a standalone binary, `kitsune2-bootstrap-srv`, shipped by the `kitsune2_bootstrap_srv` crate (`0.5.1` or later for the 0.7.1 line, which requires `^0.5.1`). The holonix `main-0.7` default devShell already ships it, built from kitsune2 `v0.5.2`, so inside `nix develop` no install is needed.
+The server is a standalone binary, `kitsune2-bootstrap-srv`, shipped by the `kitsune2_bootstrap_srv` crate (`0.5.1` or later for the 0.7.1 line, which requires `^0.5.1`). The holonix `main-0.7` default devShell already ships it, built from kitsune2 `v0.5.4` since holonix moved to Holochain 0.7.2 (`v0.5.2` before), so inside `nix develop` no install is needed.
 
 ```
-cargo install kitsune2_bootstrap_srv --version 0.5.2 --locked
+cargo install kitsune2_bootstrap_srv --version 0.5.4 --locked
 kitsune2-bootstrap-srv --production --listen 0.0.0.0:443 --tls-cert cert.pem --tls-key key.pem
 ```
 
@@ -146,7 +148,22 @@ It runs in a **testing** configuration by default, with deliberately light resou
 
 A bootstrap server holds nothing but agent info: it is how peers find each other, not where data lives. Losing it partitions new joiners, not existing peers who already know each other.
 
-The relay is a separate protocol, but not necessarily a separate server: `kitsune2_bootstrap_srv` 0.5 builds with its default `iroh-relay` feature and serves an iroh relay on the `/relay` route of the same listener (the library's `no_relay_server` config turns it off). Holochain uses iroh's relay protocol, so any iroh relay will do, including that one.
+The relay is a separate protocol, but not necessarily a separate server: `kitsune2_bootstrap_srv` 0.5 builds with its default `iroh-relay` feature and serves an iroh relay from the same listener (the library's `no_relay_server` config turns it off). Holochain uses iroh's relay protocol, so any iroh relay will do, including that one.
+
+### The relay URL form depends on the Holochain version
+
+When the relay is your own `kitsune2-bootstrap-srv`, the `relay_url` you hand the conductor changes between 0.7.1 and 0.7.2:
+
+| Conductor | `relay_url` for a bootstrap server at `host:443` | Evidence |
+|---|---|---|
+| Holochain **0.7.2** (iroh 1.5.0), plain HTTP | `http://host:443`, **no `/relay` path** | Tested: two 0.7.2 edgenodes found each other in 4 s against the holonix-built server and 13 s against the stock 0.7.1 `kitsune2-bootstrap-srv` |
+| Holochain 0.7.2, plain HTTP, URL ending in `/relay` | Does not work: no home relay, no peer URL published, `dump-network-stats` shows `"peer_urls":[]`, for the 300 s the test waited | Tested, and reproduced as a failing falsifier |
+| Holochain **0.7.1** (iroh 1.1.0) | the documented `/relay` suffix, `http(s)://host:443/relay` | Documented form, **not re-run**: the 0.7.1 behaviour with the root form was not tested, so do not claim the root form is wrong or right there |
+| Holochain 0.7.2 over **HTTPS** with the `/relay` suffix | unknown | Not tested: only plain HTTP was run, and a trusted certificate may let the QAD probe give the conductor a home relay either way |
+
+Why: iroh 1.5.0 joins `relay` and `ping` onto the configured relay URL, and the bootstrap server answers both at its root. With `http://host:443/relay` the latency probe asks for `/relay/ping`, gets a 404 (visible in the conductor's iroh debug log), and the probe over QAD fails on a self-signed certificate, so the net report names no preferred relay. The symptom is peers that never see each other's URL, not an error at startup. It is the same trap whether you set `relay_url` in `conductor-config.yaml`, `relayUrl` in `kangaroo.config.ts`, or a NixOS module option.
+
+A project that supports both 0.7.1 and 0.7.2 conductors cannot assume one form is right for both; set the URL per conductor version, or test the form you ship on the version you ship. Source: Sensorica/nixos-holochain PR #138 (merge commit `aa9391d`), whose VM tests ran the cases above.
 
 ## Other conductor config fields worth knowing
 

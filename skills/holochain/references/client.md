@@ -3,10 +3,10 @@
 ## Package Version
 
 ```
-@holochain/client   ^0.21.1   (Holochain 0.7 / hdk 0.7.x / hdi 0.8.x)
+@holochain/client   ^0.21.2   (Holochain 0.7 / hdk 0.7.x / hdi 0.8.x)
 ```
 
-Holochain 0.7 apps use the `@holochain/client` 0.21.x line, and the current release on that line is 0.21.1 (paired with holochain 0.7.1). Always install it with an explicit range (`^0.21.1`), never `@latest`.
+Holochain 0.7 apps use the `@holochain/client` 0.21.x line, and the current release on that line is 0.21.2 (2026-12-03, release note "Upgrade to holochain v0.7.2"; 0.21.1 was paired with holochain 0.7.1). Always install it with an explicit range (`^0.21.2`), never `@latest`. A project on `^0.21.1` resolves 0.21.2 on a fresh install and keeps working.
 
 **Do not install 0.22.x for a 0.7 conductor.** `@holochain/client` 0.22.0 (npm, 2026-10-07) is built against a Holochain that has no tagged release yet: its release notes say the wire types come from a commit "not in a tagged release yet", and it renames wire types (`InstallAppPayload` where 0.21.x has `InstallAppRequest`). <!-- legacy-ok --> Check what you have with `npm ls @holochain/client`; a 0.22.x result in a 0.7 project is the mismatch.
 

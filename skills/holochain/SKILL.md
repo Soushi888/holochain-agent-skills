@@ -18,7 +18,7 @@ compatibility: >
 metadata:
   author: soushi888
   version: "1.0.0-rc.2"
-  holochain-versions: "hdk=0.7.1, hdi=0.8.1, holonix ref=main-0.7"
+  holochain-versions: "hdk=0.7.2, hdi=0.8.2, holonix ref=main-0.7"
 ---
 
 # Holochain Development Skill
@@ -50,7 +50,7 @@ With no `Cargo.lock`, a manifest cannot settle rows 1 and 2: an exact 0.7.0 pin 
 
 | What the project resolves | Do this |
 |---|---|
-| `holochain_integrity_types` 0.7.1+ (and `hdk` 0.7.x) | Proceed with this skill. This holds for an exact 0.7.0 pin on `hdk` too: the grant types live in `holochain_integrity_types`, which such a pin resolves at 0.7.1 |
+| `holochain_integrity_types` 0.7.1+ (and `hdk` 0.7.x; the 0.7.1 and 0.7.2 releases teach the same API) | Proceed with this skill. This holds for an exact 0.7.0 pin on `hdk` too: the grant types live in `holochain_integrity_types`, which such a pin resolves at 0.7.1 |
 | `holochain_integrity_types` 0.7.0, or `0.7.1-rc.0` / `0.7.1-rc.1` (still the old grant shape; `0.7.1-rc.2` already has the new one) | The capability grant API differs from what this skill teaches. Follow "Already on 0.7.0: moving to 0.7.1" in the **UpgradeHolochain07** workflow first, or say plainly that grant code from this skill will not compile there |
 | `hdk` 0.6.x or older (`hdi` 0.7.x or older) | Stop before writing code. Tell the user this skill's API shapes will not compile there, and offer the **UpgradeHolochain07** workflow, or the 0.6-era skill at tag `v0.2.0` if they are staying on 0.6 |
 | `hdk` 0.8 or 0.9 dev builds, holonix `main` | Say the skill predates that line, and verify every API against the project's own crate sources before using it |
@@ -95,7 +95,7 @@ Load on demand based on task:
 | `references/wind-tunnel.md` | Performance/load testing with wind-tunnel: ScenarioDefinitionBuilder, call_zome, ReportMetric, multi-agent roles, sync lag, DHT sync lag measurement, load testing, InfluxDB metrics pipeline |
 | `references/client.md` | holochain-client setup, callZome, signals, SvelteKit integration |
 | `references/troubleshooting.md` | **Any literal error string** from the compiler, conductor, `hc` CLI or a test, keyed on the text you actually saw. Check here first when something fails. Build and compile errors, cannot find type, no variant named, unresolved import, feature does not exist, `hc scaffold` errors, integrity zome, scaffolder rc pins, conductor startup, peers never connect, validation passes locally but fails for other agents, test failures, deployment and data reset symptoms |
-| `references/networking.md` | Kitsune2 and iroh transport, conductor `NetworkConfig`, `bootstrap_url`, `relay_url`, running your own bootstrap server, arc factor and leecher nodes, request timeouts, gossip reporting, first call_remote after launch fails, peer discovery |
+| `references/networking.md` | Kitsune2 and iroh transport, conductor `NetworkConfig`, `bootstrap_url`, `relay_url`, the relay URL form per Holochain version, running your own bootstrap server, arc factor and leecher nodes, request timeouts, gossip reporting, first call_remote after launch fails, peer discovery |
 | `references/debugging.md` | Nothing threw but something is wrong: `RUST_LOG` and `WASM_LOG`, `hc sandbox` subcommands, `hc-client call` admin requests, dump-state, dump-network-stats, dump-network-metrics, calling a zome function by hand, observing a live dev network, `hc playground`, `.hc` / `.hc_live` files, bootstrap server HTTP API, space id, `storageArc` |
 | `references/membranes.md` | Membrane proof, `genesis_self_check`, gating who may join, `AgentValidationPkg` validation, `provideMemproofs`, `awaiting_memproofs`, invite codes |
 | `references/source-chain.md` | `query()` and `ChainQueryFilter` over your own chain, `agent_info` / `zome_info` / `call_info` / `dna_info`, scratch-space chain head, `sys_time`, `random_bytes`, tracing from wasm, validation receipts |
@@ -105,8 +105,9 @@ Load on demand based on task:
 ## Quick Reference
 
 ```
-Versions (current stable):  hdk = "=0.7.1"   hdi = "=0.8.1"   holonix ref=main-0.7
-Client / tooling:           @holochain/client 0.21.1   hc-spin 0.700.1   nodejs_24
+Versions (stable, 2026-12-10):  hdk = "=0.7.2"   hdi = "=0.8.2"   holonix ref=main-0.7
+Client / tooling:           @holochain/client 0.21.2   hc-spin 0.700.2   nodejs_24
+Relay URL:  own bootstrap server, 0.7.2 over plain HTTP: origin only (http://host:443), no /relay suffix (untested: 0.7.1, HTTPS), see references/networking.md
 Dev commands:  nix develop  |  hc sandbox clean  |  cargo test
 Build zomes:   RUSTFLAGS='--cfg getrandom_backend="custom"' cargo build --release --target wasm32-unknown-unknown
 Scaffold:      hc scaffold entry-type my_entry  |  hc scaffold link-type agent my_entry
@@ -114,25 +115,25 @@ Scaffold:      hc scaffold entry-type my_entry  |  hc scaffold link-type agent m
 
 ### Toolchain currency
 
-Verified against live registries and git refs on **2026-11-07**. Re-verify before trusting these past a Holochain minor release.
+Verified against live registries and git refs on **2026-12-10**. Re-verify before trusting these past a Holochain minor release.
 
 | Component | Current | Source |
 |---|---|---|
-| `hdk` / `hdi` / `holochain` | 0.7.1 / 0.8.1 / 0.7.1 (released 2026-10-14) | crates.io, holochain CHANGELOG on branch `main-0.7` |
-| `@holochain/client` | 0.21.1 (2026-10-15). **Not 0.22.x**: 0.22.0 is built against an unreleased Holochain, see `references/client.md` | npm, release notes on github.com/holochain/holochain-client-js |
-| `@holochain/hc-spin` | 0.700.1 (2026-10-22, built against Holochain 0.7.1) | npm dist-tags |
-| `holochain_scaffolding_cli` | 0.700.1 (stable, 2026-10-22), the one holonix `main-0.7` bundles since 2026-10-23 | crates.io / scaffolding `v0.700.1` / holonix `flake.nix` |
+| `hdk` / `hdi` / `holochain` | 0.7.2 / 0.8.2 / 0.7.2 (released 2026-12-03). 0.7.2 is a patch release with no API change in `hdk` or `hdi`: their changelogs are empty, so a project on 0.7.1 still compiles, see `references/workflows/upgrade-holochain-0.7.md` | crates.io, holochain CHANGELOG on branch `main-0.7` |
+| `@holochain/client` | 0.21.2 (2026-12-03; 0.21.1 is 2026-10-15). **Not 0.22.x**: 0.22.0 is built against an unreleased Holochain, see `references/client.md` | npm, release notes on github.com/holochain/holochain-client-js |
+| `@holochain/hc-spin` | 0.700.2 (2026-12-04, built against Holochain 0.7.2) | npm dist-tags |
+| `holochain_scaffolding_cli` | 0.700.2 (stable, 2026-12-04), the one holonix `main-0.7` bundles | crates.io / scaffolding `v0.700.2` / holonix `flake.lock` |
 | holonix | branch `main-0.7` | github.com/holochain/holonix |
-| kangaroo-electron | branch `main-0.7` | github.com/holochain/kangaroo-electron |
+| kangaroo-electron | branch `main-0.7`, `holochainVersion: '0.7.2'` since 2026-12-04 | github.com/holochain/kangaroo-electron |
 | `@holochain-open-dev/tryorama` | 0.21.0 (2026-10-16, on `@holochain/client ^0.21.1`), the 0.7 line of Tryorama. The old `@holochain/tryorama` name stops at 0.19.2 (2026-05-15). Sweettest stays the taught path | npm dist-tags | <!-- legacy-ok -->
 
 
-> **Check the scaffolder before trusting its output.** Since 2026-10-23, holonix `main-0.7` bundles the stable **`hc-scaffold 0.700.1`**, which emits `holonix?ref=main-0.7`, `nodejs_24` and the 0.7.1 pins (`hdi =0.8.1`, `hdk =0.7.1`, `holochain 0.7.1`, `@holochain/client ^0.21.1`, `@holochain/hc-spin ^0.700.1`). A project whose `flake.lock` predates that still gets **`0.700.0-rc.0`**, whose output does not compile against the stable crates. Run `hc scaffold --version`; anything but `0.700.1` means `nix flake update holonix` first. Outside holonix:
+> **Check the scaffolder before trusting its output.** Since 2026-10-23, holonix `main-0.7` bundles the stable **`hc-scaffold 0.700.2`**, which emits `holonix?ref=main-0.7`, `nodejs_24` and the 0.7.2 pins (`hdi =0.8.2`, `hdk =0.7.2`, `holochain 0.7.2`, `@holochain/client ^0.21.2`, `@holochain/hc-spin ^0.700.2`). A project whose `flake.lock` predates 2026-10-23 still gets **`0.700.0-rc.0`**, whose output does not compile against the stable crates, and one locked between then and 2026-12-04 gets 0.700.1, which emits the 0.7.1 pins and works. Run `hc scaffold --version`; anything but `0.700.2` means `nix flake update holonix` first. Outside holonix:
 > ```
-> nix run github:holochain/scaffolding/v0.700.1#hc-scaffold -- web-app my-app
-> # or: cargo install holochain_scaffolding_cli --version 0.700.1 --locked
+> nix run github:holochain/scaffolding/v0.700.2#hc-scaffold -- web-app my-app
+> # or: cargo install holochain_scaffolding_cli --version 0.700.2 --locked
 > ```
-> **Always pass `--version`.** `cargo install holochain_scaffolding_cli` with no version installs **0.4000.4**, a Holochain 0.4-era scaffolder. This crate's version history mixes numbering schemes, and semver orders `0.4000.4` above `0.700.x`, so crates.io reports the old release as the latest stable one. Re-verified 2026-11-07: the crates.io API returns `"max_stable_version":"0.4000.4"` while `0.700.1` is the newest.
+> **Always pass `--version`.** `cargo install holochain_scaffolding_cli` with no version installs **0.4000.4**, a Holochain 0.4-era scaffolder. This crate's version history mixes numbering schemes, and semver orders `0.4000.4` above `0.700.x`, so crates.io reports the old release as the latest stable one. Re-verified 2026-12-10: the crates.io API returns `"max_stable_version":"0.4000.4"` while `0.700.2` is the newest.
 >
 > `references/troubleshooting.md` lists each rc symptom and its fix if you are stuck with an old lock.
 
