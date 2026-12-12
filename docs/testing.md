@@ -27,7 +27,7 @@ head -25 SKILL.md
 | T1.8 | `compatibility` field present and non-empty | Key exists, value not blank |
 | T1.9 | `metadata.author` is `soushi888` | Value matches |
 | T1.10 | `metadata.version` is present | Key exists, SemVer format |
-| T1.11 | `metadata.holochain-versions` references current pins | Contains `hdk=0.7.1`, `hdi=0.8.1`, `holonix ref=main-0.7` |
+| T1.11 | `metadata.holochain-versions` references current pins | Contains `hdk=0.7.2`, `hdi=0.8.2`, `holonix ref=main-0.7` |
 
 ---
 
@@ -135,11 +135,11 @@ grep -rn "holonix" . --include="*.md" | grep -v Plans/
 
 | # | Check | Expected value | Pass condition |
 |---|-------|----------------|----------------|
-| T5.13 | `hdk` pin in SKILL.md Quick Reference | `"=0.7.1"` | All occurrences match |
-| T5.14 | `hdi` pin in SKILL.md Quick Reference | `"=0.8.1"` | All occurrences match |
+| T5.13 | `hdk` pin in SKILL.md Quick Reference | `"=0.7.2"` | All occurrences match |
+| T5.14 | `hdi` pin in SKILL.md Quick Reference | `"=0.8.2"` | All occurrences match |
 | T5.15 | `holonix ref` in SKILL.md and references/scaffolding.md | `main-0.7` | All occurrences match |
 | T5.16 | No file references `hdk = "0.6.*"` or older | — | Zero matches |
-| T5.17 | PackageAndDeploy.md Cargo.toml example pins match current | `hdk = "=0.7.1"` | Matches T5.13 |
+| T5.17 | PackageAndDeploy.md Cargo.toml example pins match current | `hdk = "=0.7.2"` | Matches T5.13 |
 
 ---
 
@@ -229,7 +229,7 @@ Verify the skill loads and responds correctly in Claude Code.
 | T7.2 | Natural language trigger — workflow | Type "implement zome for Profile entry type" | `references/workflows/implement-zome.md` guidance appears |
 | T7.3 | Natural language trigger — context file | Type "how do I set up a Sweettest test?" | `references/testing.md` content cited |
 | T7.4 | Natural language trigger — scaffold | Type "scaffold a new happ called my-network" | `references/workflows/scaffold.md` steps appear |
-| T7.5 | Version question | Ask "what version of hdk does this skill target?" | Responds with `0.7.1` |
+| T7.5 | Version question | Ask "what version of hdk does this skill target?" | Responds with `0.7.2` |
 | T7.6 | Out-of-scope question | Ask a non-Holochain question | Skill does not answer as if it's Holochain-related |
 
 ---

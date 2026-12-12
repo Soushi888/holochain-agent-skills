@@ -76,8 +76,8 @@ members = [
 ]
 
 [workspace.dependencies]
-hdi = "=0.8.1"
-hdk = "=0.7.1"
+hdi = "=0.8.2"
+hdk = "=0.7.2"
 serde = { version = "1", features = ["derive"] }
 thiserror = "1"
 ```

@@ -21,7 +21,7 @@ Entries marked **(verified)** were reproduced on Holochain 0.7.0 while building 
 | `feature wasmer_sys does not exist` | Renamed in 0.7 | `wasmer-sys-cranelift` |
 | `feature transport-iroh does not exist` | Removed; iroh is compiled in unconditionally | Drop it from the feature list |
 | Build fails looking for `perl` | A holochain build dependency needs it on PATH, usually surfacing only when building a Sweettest suite | Add `perl` to the `packages` list in `flake.nix` |
-| `non-exhaustive patterns: AdminRequest::DumpOpTimings { .. } not covered`, raised **inside the `holochain` crate itself** **(verified)** | Version skew: the `holochain` crate is pinned to a `0.7.0-rc` (rc.0 to rc.4; the variant first appears in rc.5) while `holochain_conductor_api` resolves to stable `0.7.0`, which has the `DumpOpTimings` variant that rc does not handle. `hc scaffold` 0.700.0-rc emits exactly this combination | Pin `holochain` to stable `0.7.1` in `[workspace.dependencies]`, then `cargo update -p holochain`. Never leave the scaffolder's rc pins in place |
+| `non-exhaustive patterns: AdminRequest::DumpOpTimings { .. } not covered`, raised **inside the `holochain` crate itself** **(verified)** | Version skew: the `holochain` crate is pinned to a `0.7.0-rc` (rc.0 to rc.4; the variant first appears in rc.5) while `holochain_conductor_api` resolves to stable `0.7.0`, which has the `DumpOpTimings` variant that rc does not handle. `hc scaffold` 0.700.0-rc emits exactly this combination | Pin `holochain` to stable `0.7.2` in `[workspace.dependencies]`, then `cargo update -p holochain`. Never leave the scaffolder's rc pins in place |
 | `error[E0027]` on `OpActivity::CreateAgent { ref action }`, the pattern not mentioning field `agent` **(verified)** | **Scaffolder output does not compile against stable 0.7.1.** `hc scaffold` 0.700.0-rc generates `ref create @ OpActivity::CreateAgent { ref action }` plus `create.agent()`, which matches the rc crates. Stable hdi 0.8.1 carries `agent` as a plain field, as the official upgrade guide documents | Match the field directly: `OpActivity::CreateAgent { agent, action } => { ... }` and drop the `create.agent()` block. `assets/templates/integrity-lib.rs` is already corrected |
 
 ---
@@ -34,24 +34,24 @@ Entries marked **(verified)** were reproduced on Holochain 0.7.0 while building 
 hc scaffold --version
 ```
 
-Holonix `main-0.7` bundles **`holochain_scaffolding_cli 0.700.1`** since 2026-10-23 (holonix commit `3ae9130`; verified 2026-11-07 by scaffolding a web app, a DNA, a zome and a CRUD entry type with it under holonix rev `a6cdfbd`). It emits `holonix?ref=main-0.7`, `nodejs_24`, `hdi =0.8.1`, `hdk =0.7.1`, `holochain 0.7.1`, `@holochain/client ^0.21.1` and `@holochain/hc-spin ^0.700.1`, so nothing needs re-pinning, and its generated entry-type code is the same as v0.700.0's.
+Holonix `main-0.7` bundles **`holochain_scaffolding_cli 0.700.2`** since 2026-12-04 (holonix `flake.lock` on `main-0.7` locks `hc-scaffold` at `v0.700.2`, read 2026-12-10). It emits `holonix?ref=main-0.7`, `nodejs_24`, `hdi =0.8.2`, `hdk =0.7.2`, `holochain 0.7.2`, `@holochain/client ^0.21.2` and `@holochain/hc-spin ^0.700.2` (`src/versions.rs` at tag `v0.700.2`), so nothing needs re-pinning. Its release note is "upgrade to holochain v0.7.2" only; whether its generated entry-type code differs from 0.700.1's was not re-checked on 0.700.2. 0.700.1 and v0.700.0 produced the same entry-type code (verified 2026-11-07).
 
-A project whose `flake.lock` pins a holonix older than that still gets **`0.700.0-rc.0`**, and hits the rc block below. Update the lock rather than fixing the output by hand:
+A project whose `flake.lock` pins a holonix older than 2026-10-23 still gets **`0.700.0-rc.0`**, and hits the rc block below. Update the lock rather than fixing the output by hand:
 
 ```
 nix flake update holonix && nix develop
-hc scaffold --version   # holochain_scaffolding_cli 0.700.1
+hc scaffold --version   # holochain_scaffolding_cli 0.700.2
 ```
 
 Outside holonix, run the stable one directly:
 
 ```
-nix run github:holochain/scaffolding/v0.700.1 -- web-app my-app
+nix run github:holochain/scaffolding/v0.700.2 -- web-app my-app
 # or, once:
-cargo install holochain_scaffolding_cli --version 0.700.1 --locked
+cargo install holochain_scaffolding_cli --version 0.700.2 --locked
 ```
 
-The previous stable, v0.700.0 (2026-07-31), predates Holochain 0.7.1 and emits `hdi 0.8.0` / `hdk 0.7.0` / `holochain 0.7.0`: re-pin to `=0.8.1` / `=0.7.1` / `0.7.1` and `@holochain/client` `^0.21.1` after scaffolding, as in Step 4 of the Scaffold workflow.
+The earlier stables, v0.700.1 (2026-10-22) and v0.700.0 (2026-07-31), emit the 0.7.1 pins (`hdi 0.8.1` / `hdk 0.7.1`) and the 0.7.0 pins (`hdi 0.8.0` / `hdk 0.7.0` / `holochain 0.7.0`) respectively. Both compile; to move a scaffold to 0.7.2 re-pin to `=0.8.2` / `=0.7.2` / `0.7.2` and `@holochain/client` `^0.21.2`, as in Step 4 of the Scaffold workflow.
 
 ### Applies to every scaffolder version
 
@@ -62,13 +62,13 @@ The previous stable, v0.700.0 (2026-07-31), predates Holochain 0.7.1 and emits `
 
 ### Applies to `hc-scaffold 0.700.0-rc.0` only (holonix locked before 2026-10-23)
 
-Fixed in stable v0.700.0 and v0.700.1. If you are on stable and see one of these, something else is wrong.
+Fixed in stable v0.700.0, v0.700.1 and v0.700.2. If you are on stable and see one of these, something else is wrong.
 
 | Symptom | Cause | Fix |
 |---|---|---|
 | Scaffolded `flake.nix` says `ref=main` **(verified)** | The rc emits `main`, and holonix `main` tracks the 0.8 dev line | Change to `ref=main-0.7` after scaffolding, then `nix flake update` |
 | Scaffolded `flake.nix` says `nodejs_22` **(verified)** | Same stale template | Change to `nodejs_24` | <!-- legacy-ok -->
-| Scaffolded `Cargo.toml` pins `-rc` crates **(verified)** | The scaffolding CLI is itself an rc and pins its own generation | Pin stable: `hdi = "=0.8.1"`, `hdk = "=0.7.1"`, `holochain = "0.7.1"` |
+| Scaffolded `Cargo.toml` pins `-rc` crates **(verified)** | The scaffolding CLI is itself an rc and pins its own generation | Pin stable: `hdi = "=0.8.2"`, `hdk = "=0.7.2"`, `holochain = "0.7.2"` |
 
 ---
 
@@ -80,6 +80,7 @@ Fixed in stable v0.700.0 and v0.700.1. If you are on stable and see one of these
 | Conductor cannot read existing databases | 0.7 renamed its databases and there is no migration path | `hc sandbox clean`. Expected, not a bug |
 | Peers never connect after upgrading | DNA hashes changed in 0.7 even for otherwise identical DNAs, so you are on a new network | Everyone must be on the same build. Republish the DNA hash to your users |
 | `400 Invalid input length: 53` (or `Invalid padding`) from `GET /bootstrap/<id>` | The URL carries the full DNA hash, or a padded space id. The bootstrap API wants the 32-byte core, unpadded base64url | Use `k2_space` from `hc-client call list-agents`. See `debugging.md` § The bootstrap server's HTTP API |
+| Holochain 0.7.2 conductor against your own bootstrap server over plain HTTP: no peers, `dump-network-stats` shows `"peer_urls":[]`, no home relay, nothing at startup **(verified)** | `relay_url` ends in `/relay`. iroh 1.5.0 (Holochain 0.7.2) joins `relay` and `ping` onto the URL, so the latency probe asks for `/relay/ping`, which is a 404 (visible in the conductor's iroh debug log) | Use the origin only, `http://host:443`. Not tested: this form on 0.7.1, and HTTPS with the `/relay` suffix on 0.7.2. See `networking.md` § The relay URL form depends on the Holochain version |
 | `hc sandbox` rejects the network type | Only `mem` and `quic` remain; `webrtc` is gone with tx5 | Update scripts passing `webrtc` |
 | App manifest rejected for an unrecognised field | App and web-app manifests now reject unknown fields | Remove stray or misspelled keys. `manifest_version` is `'0'` |
 
@@ -125,6 +126,7 @@ Fixed in stable v0.700.0 and v0.700.1. If you are on stable and see one of these
 | `error[E0422]` naming `ZomeCallCapGrant` as not found in scope **(verified)** | The type was renamed in 0.7.1 to `CapGrant`, and the grant is now `{ tag, constraint, capability }`. This breaks a project still pinned `=0.7.0` as soon as the lockfile is regenerated, because `hdk =0.7.0` depends on `holochain_zome_types ^0.7.0` and resolves the 0.7.1 types | Build the grant with `CapGrant::new_zome_call_grant(tag, constraint, functions)`. See `access-control.md` |
 | `error[E0599]` saying there is no variant `Unrestricted` (or `Transferable`, `Assigned`) on `CapAccess` **(verified)** | In 0.7.1 `CapAccess` is a different enum (`ChainAuthor` / `RemoteAgent`); the three-tier enum is now `GrantConstraint` | Use `GrantConstraint::Unrestricted`, `::Transferable { secret }` or `::Assigned { secret, assignees }` |
 | Remote calls to a function you granted under 0.7.0 stop being authorised after moving to 0.7.1 | Grants committed under 0.7.0 use the old shape and must be re-issued (the 0.7.1 CHANGELOG says so; the exact conductor message is not recorded here) | Create the grants again with the new shape; `init()` only runs once per cell, so use a coordinator call or a fresh cell |
+| ``missing field `constraint` `` from the first zome call on a 0.7.1 or later conductor, `init` fails, the HTTP gateway answers 500; the hApp **installs** fine **(verified)** | The hApp was built on `hdk` 0.7.0 and its `init` writes a capability grant in the old shape (`access`). 0.7.1 renamed `access` to `constraint` (a breaking change in its changelog). Install does not run `init`, which is why install succeeds and the first call fails. Seen with Dino Adventure v0.3.0 on Holochain 0.7.2 (Sensorica/nixos-holochain PR #138); v0.3.1, built on hdk 0.7.1, passes | Rebuild the hApp on `hdk =0.7.2` (or 0.7.1) with grants made by `CapGrant::new_zome_call_grant(tag, constraint, functions)`, and ship a new release. Grants already on a source chain cannot be read and must be re-issued; see `access-control.md` § 0.7.0 to 0.7.1 |
 | Direct signals never reach the receiver | Receiving a direct signal needs an explicit `Capability::DirectSignal` grant; a zome-call grant does not cover it | `CapGrant::new_direct_signal_grant`, or `grantDirectSignalCapability` from the client |
 | Client calls fail or types do not match against a 0.7 conductor after installing `@holochain/client@0.22` | `@holochain/client` 0.22.x targets an unreleased Holochain and renames wire types, so it is not for 0.7. A bare `npm install @holochain/client` gets the `latest` dist-tag, 0.21.1; 0.22 arrives only through an explicit version or range. The mismatch is the client line, not your code | Run `npm ls @holochain/client`. If it shows 0.22.x, install `@holochain/client@^0.21.1` and clear the lockfile entry. See `client.md` <!-- legacy-ok --> |
 
@@ -134,7 +136,7 @@ Fixed in stable v0.700.0 and v0.700.1. If you are on stable and see one of these
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Kangaroo build uses the wrong conductor | Cloned the default branch | `git checkout main-0.7`. `main-0.7` bundles holochain 0.7.1 since 2026-10-22 (read `holochainVersion` in its `kangaroo.config.ts`); `main-0.6` pins 0.6.3 |
+| Kangaroo build uses the wrong conductor | Cloned the default branch | `git checkout main-0.7`. `main-0.7` bundles holochain 0.7.2 since 2026-12-04, and 0.7.1 from 2026-10-22 before that (read `holochainVersion` in its `kangaroo.config.ts`); `main-0.6` pins 0.6.3 |
 | App will not start after a version bump | Kangaroo keys the data folder on a breaking version: `0.0.<patch>`, then `0.<minor>.x`, then `<major>.x.x` from 1.0; a pre-release on its base version plus first identifier | Expected when the breaking version changed. Below 1.0 a minor bump and every `0.0.x` patch get a new folder; from 1.0 only a major bump does. See `deployment.md` § Critical Versioning Semantics |
 | New UI calls functions the zome does not have after a patch release, or after a minor release from 1.0 on | Kangaroo installs the `.happ` only when `kangaroo.happ` is not installed yet, and any bump that keeps the breaking version reuses the installed conductor | Swap coordinators with `UpdateCoordinators` on launch, or make a bump that changes the data folder (minor below 1.0, major from 1.0). See `deployment.md` § Critical Versioning Semantics |
 

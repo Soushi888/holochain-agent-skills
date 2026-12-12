@@ -195,8 +195,8 @@ members = ["dnas/*/zomes/coordinator/*", "dnas/*/zomes/integrity/*"]
 resolver = "2"
 
 [workspace.dependencies]
-hdi = "=0.8.1"
-hdk = "=0.7.1"
+hdi = "=0.8.2"
+hdk = "=0.7.2"
 holochain_serialized_bytes = "*"
 serde = "1.0"
 

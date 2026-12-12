@@ -12,16 +12,16 @@ Confirm your hApp targets a supported Kangaroo-Electron branch and that your con
 
 **Check your Cargo.toml versions:**
 ```toml
-hdk = "=0.7.1"
-hdi = "=0.8.1"
+hdk = "=0.7.2"
+hdi = "=0.8.2"
 ```
 
 **Check for iroh transport (required for 0.6+):**
-Ensure `relayUrl` is set in `kangaroo.config.ts` (Kangaroo writes it into the conductor config). If your app was built for 0.5.x, you must add this before deploying on 0.6+.
+Ensure `relayUrl` is set in `kangaroo.config.ts` (Kangaroo writes it into the conductor config). If your app was built for 0.5.x, you must add this before deploying on 0.6+. On Holochain 0.7.2 and later, a relay URL for your own bootstrap server carries no `/relay` path (`networking.md` § The relay URL form depends on the Holochain version).
 
 **Checkpoint:** You know which Kangaroo branch to use (`main-0.7` for 0.7.x apps).
 
-**Common mistake:** Using `main` for a production app. `main` is not the newest line: it still pins Holochain 0.7.0 while `main-0.7` is on 0.7.1. Use `main-0.7` for a 0.7 app.
+**Common mistake:** Using `main` for a production app. `main` is not the newest line: it still pins Holochain 0.7.0 while `main-0.7` is on 0.7.2. Use `main-0.7` for a 0.7 app.
 
 ---
 
