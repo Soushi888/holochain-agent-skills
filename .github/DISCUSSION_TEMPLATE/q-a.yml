@@ -9,6 +9,7 @@ body:
     attributes:
       label: Skill version
       options:
+        - v1.0.0-rc.3 (pre-release, Holochain 0.7)
         - v1.0.0-rc.2 (Holochain 0.7)
         - main (unreleased)
         - v0.2.0 (Holochain 0.6)
