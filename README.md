@@ -140,7 +140,7 @@ can run it unattended.
 
 **Version pins:** `hdk = "=0.7.2"` | `hdi = "=0.8.2"` | `holonix ref=main-0.7`
 
-This release targets Holochain 0.7.1 and later on the 0.7 line, and carries no 0.6 API content by design.
+This release is pinned to Holochain 0.7.2 and serves 0.7.1 projects too (0.7.2 changes no `hdk` or `hdi` API); it carries no 0.6 API content by design.
 On a 0.6 project it will actively mislead you, and on 0.7.0 its capability grants do not compile, so the skill stops before writing code on either and offers the upgrade first.
 Use the `v0.2.0` tag for 0.6, or the skill's `UpgradeHolochain07` workflow, which walks the upgrade chain one hop at a time.
 On a 0.7.x newer than the pins above, it runs `cargo check` first and offers a field report if the existing code breaks.
@@ -172,7 +172,8 @@ On a 0.7.x newer than the pins above, it runs `cargo check` first and offers a f
 | "scaffold", "new happ", "new project", "setup environment" | Scaffold |
 | "implement zome", "create zome", "write zome" | ImplementZome |
 | "design access control", "cap grant", "who can call" | DesignAccessControl |
-| "upgrade to 0.7", "port from 0.6", "migrate hApp" | UpgradeHolochain07 |
+| "upgrade to 0.7", "still on 0.7.0", "port from 0.6", "migrate hApp" | UpgradeHolochain07 |
+| "review before a tag", "fit to ship", "pre-release review" | CoreReviewCouncil |
 | "deploy", "package", "webhapp", "kangaroo" | PackageAndDeploy |
 
 ## Ecosystem roadmap
