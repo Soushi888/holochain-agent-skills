@@ -13,8 +13,8 @@
 - `DesignAccessControl` — Capability grants and admin patterns
 - `PackageAndDeploy` — Kangaroo-Electron packaging and CI/CD
 - `ReviewZome` — Proactive code review checklist
-- `CoreReviewCouncil` — Four-lane review of a whole hApp before a tag or a release (since `v1.0.0-rc.3`)
-- `UpgradeHolochain07` — The upgrade chain, one hop per breaking release (0.6 to 0.7, then 0.7.0 to 0.7.1)
+- `CoreReviewCouncil`: four-lane review of a whole hApp before a tag or a release (since `v1.0.0-rc.3`)
+- `UpgradeHolochain07`: the upgrade chain, one hop per breaking release (0.6 to 0.7, then 0.7.0 to 0.7.1)
 
 **Context files shipped ahead of schedule:**
 - `references/wind-tunnel.md` — Performance/load testing with wind-tunnel (originally v2)
