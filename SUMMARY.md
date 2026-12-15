@@ -57,3 +57,4 @@
 - [Packaging Architecture](docs/packaging.md)
 - [Testing Strategy](docs/testing.md)
 - [Release Gate v1.0](docs/release-gate-1.0.md)
+- [Models](docs/models.md)

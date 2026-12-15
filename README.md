@@ -145,6 +145,13 @@ On a 0.6 project it will actively mislead you, and on 0.7.0 its capability grant
 Use the `v0.2.0` tag for 0.6, or the skill's `UpgradeHolochain07` workflow, which walks the upgrade chain one hop at a time.
 On a 0.7.x newer than the pins above, it runs `cargo check` first and offers a field report if the existing code breaks.
 
+## Models
+
+The only model recorded in this repository is GLM 5.3, driven through opencode, in two end-to-end runs whose output compiled (2026-08-17 and 2026-08-19, with a caveat about isolation).
+No other model has a recorded run, and none of the small or local ones.
+Two field reports on X say small models stay frustrating even with the skill and recommend frontier models for production work; they are experience, not a measurement.
+The evidence, the reports and what would help are on [the Models page](docs/models.md).
+
 ## Quick start
 
 ```
