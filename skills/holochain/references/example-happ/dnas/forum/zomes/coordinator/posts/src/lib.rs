@@ -1,4 +1,5 @@
 pub mod agent_to_posts;
+pub mod envelope;
 pub mod post;
 use hdk::prelude::*;
 use posts_integrity::*;
