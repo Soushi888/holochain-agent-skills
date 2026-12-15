@@ -11,6 +11,7 @@ resolver = "2"
 [workspace.dependencies]
 hdi = "=0.8.2"
 hdk = "=0.7.2"
+chacha20poly1305 = { version = "=0.11.0", default-features = false, features = ["alloc"] }
 holochain_serialized_bytes = "*"
 serde = "1.0"
 tokio = "1.49"
