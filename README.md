@@ -127,6 +127,26 @@ Exactly one found means that one is used; several found means an interactive cho
 The bundled installer never prompts without an interactive terminal, so an agent or a CI job
 can run it unattended.
 
+## Official source
+
+This repository, [Soushi888/holochain-agent-skills](https://github.com/Soushi888/holochain-agent-skills), is the only official source of this skill.
+Its releases, its install line above and its [documentation site](https://soushi888.github.io/holochain-agent-skills/) are the only ones this project publishes.
+
+Check the owner before you install anything.
+Copies of agent skills circulate under other accounts and in skill directories, and a repository named `holochain-agent-skill` under an anonymous account was reported in June 2026 for a README that tells readers to run a downloaded binary.
+A copy is not this project, whatever its name.
+
+**The skill never asks you to run a downloaded binary.**
+The one script it asks you to run is [`install.sh`](install.sh) from this repository, which is short and meant to be read first.
+No step in this repository uses `iwr`, `Invoke-WebRequest` or a zip of executables.
+The one third-party installer the skill's scaffolding guide mentions is the Nix installer from Determinate Systems, shown in full there as a command you read before you run it.
+
+**Names this project has had.**
+The repository was `holochain-claude-skill`, then `holochain-agent-skill`, and is `holochain-agent-skills` now.
+GitHub forwards the old names to this repository, so an old link still lands here.
+A directory that still lists an old name, or an old commit of this skill, is out of date: install from the line above, not from the listing.
+The documentation site moved with the name, and its old address under `holochain-agent-skill` (singular) no longer exists.
+
 ## What it covers
 
 | Domain | Description |
