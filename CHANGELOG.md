@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- **`references/inspecting-a-conductor.md`**: the skill's side of the trio of skill, generic Holochain MCP and holo-inspector, which share one core in holo-inspector.
+  It says which surface to use (logs, `hc-client` admin calls, or the holo-inspector page), sends the human to the page and the agent to `hc-client` today, and states that MCP tools for agents are planned on the same core and do not exist yet.
+  It covers running holo-inspector (`--admin`, `--adapter`, `--demo`, Node 22.18 or later and not Bun), adapters, clone cells, private entries hidden by default, and its limits, as read from its `release/v0.1.0` documentation.
+
 ## [1.0.0-rc.3] - 2026-12-11
 
 The third 1.0 candidate, on Holochain 0.7.2 with a hard floor at 0.7.1. After Paul d'Aoust of the Holochain Foundation asked whether the agent should stop on any lockfile older than 0.7.1, given that Holochain patch releases have broken API shapes before, it now does. It also brings the CoreReviewCouncil workflow, a four-lane review of a whole hApp before a tag.

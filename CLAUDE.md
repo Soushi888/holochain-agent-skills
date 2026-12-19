@@ -38,6 +38,7 @@ skills/holochain/            THE SHIPPED SKILL. Nothing outside this directory s
     membranes.md                 genesis_self_check, membrane proofs, AgentValidationPkg validation, memproof install flow
     source-chain.md              query() and ChainQueryFilter, cell introspection, sys_time/random_bytes, validation receipts
     debugging.md                 RUST_LOG and WASM_LOG, hc sandbox, hc-client admin calls and zome calls
+    inspecting-a-conductor.md    Which surface to use (logs, hc-client, holo-inspector), holo-inspector for the human, adapters, limits
     troubleshooting.md           Literal error strings mapped to causes and fixes
     frameworks/                  Effect and Svelte integration notes
     workflows/                   Step-by-step guided sequences, routed from SKILL.md

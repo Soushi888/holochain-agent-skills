@@ -35,6 +35,7 @@
 - [Migration](skills/holochain/references/migration.md)
 - [Troubleshooting](skills/holochain/references/troubleshooting.md)
 - [Debugging a Conductor](skills/holochain/references/debugging.md)
+- [Inspecting a Running Conductor](skills/holochain/references/inspecting-a-conductor.md)
 
 # Guided Workflows
 
