@@ -221,6 +221,7 @@ skills/holochain/              THE SKILL. Nothing outside this directory ships.
     migration.md                   DNA migration and init properties
     troubleshooting.md             Literal error strings mapped to causes
     debugging.md                   Logs, hc sandbox, hc-client, inspecting a live conductor
+    inspecting-a-conductor.md      Which inspection surface to use, holo-inspector for the human
     frameworks/                    Svelte and Effect-TS integration
     workflows/                     Step-by-step guided sequences, routed from SKILL.md
     example-happ/                  A real, compiling 0.7 hApp: ground truth for every example
